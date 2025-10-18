@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8"/>
+  <title>Telegram Multi-Bot Panel</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+  <style>
+    body {
+      background-color: #0d1117;
+      color: #e6edf3;
+      padding: 20px;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto;
+    }
+    h1, h3, h4 {
+      color: #fff;
+    }
+    .card {
+      background-color: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+      padding: 1rem;
+      margin-bottom: 2rem;
+    }
+    .table {
+      color: #e6edf3;
+    }
+    .table th {
+      background-color: #1f2937;
+    }
+    .form-control, .form-select {
+      background-color: #0d1117;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+    }
+    .form-control:focus, .form-select:focus {
+      background-color: #161b22;
+      border-color: #58a6ff;
+      color: #fff;
+      box-shadow: 0 0 0 0.2rem rgba(56,139,253,0.25);
+    }
+    .btn {
+      border-radius: 8px;
+    }
+    .btn-primary {
+      background-color: #238636;
+      border-color: #2ea043;
+    }
+    .btn-primary:hover {
+      background-color: #2ea043;
+    }
+    .btn-danger {
+      background-color: #da3633;
+      border-color: #f85149;
+    }
+    .btn-outline-primary {
+      border-color: #58a6ff;
+      color: #58a6ff;
+    }
+    .btn-outline-primary:hover {
+      background-color: #58a6ff;
+      color: #0d1117;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+  </style>
+</head>
+<body>
+  <h1 class="mb-4 text-center">🌙 Telegram Multi-Bot Panel</h1>
+
+  <div class="card">
+    <h3>Bots</h3>
+    <div class="mb-3 d-flex justify-content-between">
+      <button id="btnReloadBots" class="btn btn-secondary btn-sm">Reload</button>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm table-striped align-middle" id="botsTable">
+        <thead>
+          <tr>
+            <th>ID</th><th>Username</th><th>Name</th><th>Channel</th><th>Enabled</th><th>Active Preset</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>Add / Edit Bot</h4>
+    <div class="row g-2">
+      <div class="col-md-3">
+        <label class="form-label">Bot Username</label>
+        <input id="bot_username" class="form-control" placeholder="без @">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Bot Token</label>
+        <input id="bot_token" class="form-control">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Default Channel ID</label>
+        <input id="bot_channel" class="form-control" placeholder="-100...">
+      </div>
+      <div class="col-md-2 d-grid">
+        <label class="form-label">&nbsp;</label>
+        <button id="btnAddBot" class="btn btn-primary">Save Bot</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Presets (per bot)</h3>
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label">Select Bot</label>
+        <select id="presetBotSelect" class="form-select"></select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Type</label>
+        <select id="presetType" class="form-select">
+          <option value="text">Text</option>
+          <option value="photo">Photo</option>
+          <option value="video">Video</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Text / Caption</label>
+        <input id="presetText" class="form-control">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Media file_id</label>
+        <input id="presetMedia" class="form-control" placeholder="ако е photo/video">
+      </div>
+    </div>
+    <div class="mt-3">
+      <button id="btnAddPreset" class="btn btn-primary btn-sm">Add Preset</button>
+      <button id="btnReloadPresets" class="btn btn-outline-primary btn-sm">Reload</button>
+    </div>
+    <div class="table-responsive mt-3">
+      <table class="table table-sm table-striped" id="presetsTable">
+        <thead>
+          <tr><th>ID</th><th>Type</th><th>Text</th><th>Media</th><th>Active</th><th>Actions</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Users (per bot)</h3>
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label">Select Bot</label>
+        <select id="usersBotSelect" class="form-select"></select>
+      </div>
+      <div class="col-md-8">
+        <button id="btnReloadUsers" class="btn btn-secondary btn-sm">Reload</button>
+        <a id="btnExportUsers" class="btn btn-outline-primary btn-sm" target="_blank">Export CSV</a>
+      </div>
+    </div>
+    <div class="table-responsive mt-3">
+      <table class="table table-sm table-striped" id="usersTable">
+        <thead>
+          <tr><th>ID</th><th>Telegram ID</th><th>Username</th><th>First</th><th>Last</th><th>Joined</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Send 1:1 Message</h3>
+    <div class="row g-2">
+      <div class="col-md-3"><label class="form-label">Bot</label><select id="oneBotSelect" class="form-select"></select></div>
+      <div class="col-md-2"><label class="form-label">User ID</label><input id="oneUserId" class="form-control" placeholder="123456789"></div>
+      <div class="col-md-2"><label class="form-label">Type</label><select id="oneType" class="form-select"><option value="text">Text</option><option value="photo">Photo</option><option value="video">Video</option></select></div>
+      <div class="col-md-3"><label class="form-label">Media file_id</label><input id="oneMedia" class="form-control"></div>
+      <div class="col-md-2"><label class="form-label">Text</label><input id="oneText" class="form-control"></div>
+    </div>
+    <div class="mt-3"><button id="btnSendOne" class="btn btn-success">Send</button></div>
+  </div>
+
+  <div class="card">
+    <h3>Broadcast</h3>
+    <div class="row g-2">
+      <div class="col-md-3"><label class="form-label">Bot</label><select id="bcBotSelect" class="form-select"></select></div>
+      <div class="col-md-2"><label class="form-label">Type</label><select id="bcType" class="form-select"><option value="text">Text</option><option value="photo">Photo</option><option value="video">Video</option></select></div>
+      <div class="col-md-3"><label class="form-label">Media file_id</label><input id="bcMedia" class="form-control"></div>
+      <div class="col-md-4"><label class="form-label">Content</label><input id="bcText" class="form-control"></div>
+    </div>
+    <div class="mt-3"><button id="btnBroadcast" class="btn btn-danger">Send Broadcast</button></div>
+    <pre id="bcResult" class="mt-2 mono text-secondary"></pre>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Овде вметни го истиот JS од твојата последна верзија (ништо не менувај, само изгледот е нов)
+  </script>
+</body>
+</html>
